@@ -1,0 +1,43 @@
+# Środowisko wirtualne
+.venv/
+venv/
+
+# Zmienne środowiskowe i sekrety
+.env
+.env.*
+!.env.example
+*.env
+secrets*
+*.pem
+*.key
+*.p12
+credentials*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Dane aplikacji, modele i dokumenty: nic z data/ nie trafia do repozytorium
+data/
+uploads/
+chroma_db/
+.chroma/
+
+# Bazy, indeksy i modele w dowolnym miejscu
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.onnx
+*.safetensors
+*.gguf
+*.npy
+*.npz
+
+# Logi, system, edytory
+*.log
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json

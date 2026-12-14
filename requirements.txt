@@ -1,0 +1,25 @@
+# Bezpośrednie zależności projektu (bez przypiętych wersji).
+# Dokładnie przetestowane wersje dla macOS ARM64 / Python 3.11: requirements-lock-macos-arm64.txt
+
+# API (etapy A–B, C3)
+fastapi
+uvicorn[standard]
+python-multipart
+pypdf
+
+# Indeks wektorowy i modele lokalne (etapy C2–C3)
+chromadb
+onnxruntime
+tokenizers
+numpy
+huggingface-hub
+
+# Testy
+pytest
+httpx
+
+# Planowane: interfejs (etap F)
+streamlit
+
+# Zainstalowany, ale nieużywany przez kod (aplikacja nie wczytuje pliku .env)
+python-dotenv

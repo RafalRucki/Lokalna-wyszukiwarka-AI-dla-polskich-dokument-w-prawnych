@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>AI Document Assistant — RPMS · Local AI</title>
+  <link rel="icon" href="/static/icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <div class="layout" id="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Panel boczny">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        <div class="brand-text">
+          <div class="brand-name">AI Document Assistant</div>
+          <div class="brand-sub">RPMS · Local AI</div>
+        </div>
+        <button class="icon-button collapse" id="collapse-sidebar" type="button" aria-label="Zwiń panel boczny" title="Zwiń panel">«</button>
+      </div>
+      <button class="button new-session" id="new-session" type="button">＋ Nowa sesja wyszukiwania</button>
+      <nav class="nav" aria-label="Widoki">
+        <button class="nav-item" type="button" data-view="search" aria-current="page">⌕ Wyszukiwanie</button>
+        <button class="nav-item" type="button" data-view="library">▤ Dokumenty</button>
+        <button class="nav-item" type="button" data-view="settings">⚙ Ustawienia</button>
+      </nav>
+      <div class="history">
+        <div class="history-title">Historia tej karty</div>
+        <ul class="history-list" id="history-list"></ul>
+        <p class="history-note">Historia jest tylko w pamięci tej karty i znika po jej odświeżeniu lub zamknięciu.</p>
+      </div>
+      <div class="server-status" id="server-status" role="status">
+        <span class="dot" aria-hidden="true"></span><span class="server-status-text">Sprawdzanie serwera…</span>
+      </div>
+    </aside>
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-button menu" id="open-sidebar" type="button" aria-label="Pokaż panel boczny" title="Panel">☰</button>
+        <button class="icon-button expand" id="expand-sidebar" type="button" aria-label="Rozwiń panel boczny" title="Rozwiń panel" hidden>»</button>
+        <h1 class="topbar-title">AI Document Assistant</h1>
+        <div class="mode-switch" role="group" aria-label="Tryb pracy">
+          <button type="button" class="mode active" aria-pressed="true">Fragmenty źródłowe</button>
+          <button type="button" class="mode" aria-pressed="false" aria-disabled="true" disabled
+                  title="Ścieżka badawcza — niedostępna w MVP">Asystent AI · wkrótce</button>
+        </div>
+      </header>
+
+      <section class="view view-search" id="view-search" aria-label="Wyszukiwanie">
+        <div class="scope-bar">
+          <button class="scope-button" id="scope-button" type="button" aria-haspopup="true" aria-expanded="false"
+                  aria-controls="scope-panel">Zakres: Wszystkie dokumenty ▾</button>
+          <div class="scope-panel" id="scope-panel" hidden>
+            <fieldset class="scope-modes">
+              <legend>Zakres wyszukiwania</legend>
+              <label><input type="radio" name="scope-mode" value="all" checked> Wszystkie dokumenty</label>
+              <label><input type="radio" name="scope-mode" value="selected"> Wybrane dokumenty</label>
+            </fieldset>
+            <input class="scope-filter" id="scope-filter" type="search" placeholder="Filtruj po nazwie" aria-label="Filtruj dokumenty po nazwie" hidden>
+            <ul class="scope-list" id="scope-list" hidden></ul>
+            <p class="scope-hint" id="scope-hint"></p>
+          </div>
+        </div>
+        <div class="conversation" id="conversation" aria-live="polite"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="composer-box">
+            <button class="icon-button" id="composer-add" type="button" aria-label="Dodaj dokumenty" title="Dodaj dokumenty">＋</button>
+            <textarea id="query" rows="1" maxlength="2000" placeholder="Zadaj pytanie o swoje dokumenty…" aria-label="Pytanie"></textarea>
+            <button class="send" id="send" type="submit" aria-label="Szukaj" title="Szukaj (Enter)">↑</button>
+            <button class="stop" id="stop" type="button" hidden title="Przerwij oczekiwanie na wynik">■ Przerwij oczekiwanie</button>
+          </div>
+          <p class="composer-note" id="composer-note"></p>
+          <p class="disclaimer">Wyniki wyszukiwania w dokumentach — bez interpretacji generatywnej. Istotne fragmenty mogą nie zostać znalezione. Aplikacja nie udziela porad prawnych.</p>
+        </form>
+      </section>
+
+      <section class="view view-library" id="view-library" aria-label="Dokumenty" hidden>
+        <div class="page">
+          <h2>Dokumenty</h2>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Dodaj pliki PDF lub TXT">
+            <p class="dropzone-title">Przeciągnij pliki PDF lub TXT albo wybierz z dysku</p>
+            <p class="dropzone-sub">Maksymalnie 10 MB na plik. Obecna wersja nie obsługuje skanów bez warstwy tekstowej (OCR) ani plików DOCX.</p>
+            <button class="button" id="choose-files" type="button">Wybierz pliki</button>
+            <input id="file-input" type="file" accept=".pdf,.txt,application/pdf,text/plain" multiple hidden>
+          </div>
+          <ul class="uploads" id="uploads" aria-live="polite"></ul>
+          <div class="library-head">
+            <span id="library-count">Brak dokumentów</span>
+            <button class="button subtle" id="refresh-library" type="button">Odśwież</button>
+          </div>
+          <ul class="documents" id="documents"></ul>
+          <p class="note">Usunięcie usuwa dokument z katalogu i indeksu aplikacji oraz powiązane wyniki z historii tej karty. Nie gwarantuje fizycznego, nieodwracalnego usunięcia danych z dysku.</p>
+        </div>
+      </section>
+
+      <section class="view view-settings" id="view-settings" aria-label="Ustawienia" hidden>
+        <div class="page">
+          <h2>Ustawienia</h2>
+          <fieldset class="settings-group">
+            <legend>Motyw</legend>
+            <label><input type="radio" name="theme" value="system"> Systemowy</label>
+            <label><input type="radio" name="theme" value="light"> Jasny</label>
+            <label><input type="radio" name="theme" value="dark"> Ciemny</label>
+          </fieldset>
+          <div class="settings-group">
+            <h3>Historia</h3>
+            <p class="note">Pytania i wyniki są przechowywane wyłącznie w pamięci tej karty (bez localStorage, sessionStorage i IndexedDB). W pamięci przeglądarki zapisywane są tylko motyw i stan panelu.</p>
+            <button class="button danger" id="clear-history" type="button">Wyczyść historię tej karty</button>
+          </div>
+          <div class="settings-group">
+            <h3>Diagnostyka</h3>
+            <button class="button subtle" id="refresh-diagnostics" type="button">Odśwież</button>
+            <dl class="diagnostics" id="diagnostics"></dl>
+          </div>
+          <div class="settings-group">
+            <h3>O aplikacji</h3>
+            <p class="note">AI Document Assistant — RPMS · Local AI. Demonstracyjne MVP „Source Search”: wyszukiwanie fragmentów w lokalnych dokumentach (E5-small, BM25, RRF, reranker MMARCO). Wyniki to oryginalne fragmenty dokumentów, bez interpretacji generatywnej. Aplikacja nie jest narzędziem do udzielania porad prawnych.</p>
+            <p class="note">Tryb „Asystent AI” (generowanie odpowiedzi) jest ścieżką badawczą i nie jest dostępny w tej wersji.</p>
+            <p class="note">Interfejs nie ładuje zasobów z internetu (wszystkie pliki są lokalne, a polityka CSP blokuje połączenia zewnętrzne). Licencje modeli wymagają weryfikacji przed użyciem komercyjnym (README.md, sekcja „Licencje modeli”).</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay" hidden><p>Upuść pliki PDF lub TXT, aby je dodać</p></div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <dialog class="dialog" id="confirm-dialog">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button class="button subtle" value="cancel" type="submit">Anuluj</button>
+        <button class="button danger" value="confirm" id="confirm-ok" type="submit">Usuń</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
